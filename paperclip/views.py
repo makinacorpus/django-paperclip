@@ -66,6 +66,10 @@ def update_attachment(
     )
 
 
+def _is_ajax(request):
+    return request.headers.get("x-requested-with") == "XMLHttpRequest"
+
+
 def _handle_attachment_form(request, obj, form, change_msg, success_msg, extra_context):
     if form.is_valid():
         attachment = form.save(request, obj)
@@ -78,6 +82,8 @@ def _handle_attachment_form(request, obj, form, change_msg, success_msg, extra_c
                 change_message=change_msg % attachment.title,
             )
         messages.success(request, success_msg)
+        if _is_ajax(request):
+            return JsonResponse({"status": "ok", "redirect_url": form.success_url()})
         return HttpResponseRedirect(form.success_url())
 
     if request.POST and form.redirect_on_error:
@@ -87,6 +93,10 @@ def _handle_attachment_form(request, obj, form, change_msg, success_msg, extra_c
             for error in errors:
                 errors_message += f"{error['message']}\n"
         messages.error(request, errors_message)
+        if _is_ajax(request):
+            return JsonResponse(
+                {"status": "error", "redirect_url": form.data.get("next")}
+            )
         return HttpResponseRedirect(form.data.get("next"))
 
     template_string = """{% load attachments_tags %}

@@ -89,23 +89,73 @@ class ViewTestCase(TestCase):
         self.assertTemplateUsed(response, "paperclip/bootstrap4/attachment_list.html")
         self.assertTemplateUsed(response, "paperclip/bootstrap4/_attachment_table.html")
         self.assertTemplateUsed(response, "paperclip/bootstrap4/_attachment_form.html")
+        self.assertContains(response, "table-responsive")
         self.assertContains(response, "table-striped")
-        self.assertContains(response, "btn-outline-secondary")
-        self.assertContains(response, "dropdown-menu")
-        self.assertContains(response, "dropdown-item update-action")
-        self.assertContains(response, "dropdown-item text-danger delete-action")
-        self.assertContains(response, "card card-body")
+        self.assertContains(response, "btn-outline-secondary update-action")
+        self.assertContains(response, "btn-outline-danger delete-action")
+        self.assertContains(response, 'id="attachment-form-modal"')
+        self.assertContains(response, 'id="attachment-lightbox-modal"')
+        self.assertContains(response, "add-attachment-action")
+        self.assertContains(response, "attachment-file-preview")
         self.assertContains(response, "form-group row")
         self.assertContains(response, "form-control")
         self.assertContains(response, "custom-file-input")
         self.assertContains(response, "custom-control-input")
         self.assertContains(response, "btn-primary")
+        self.assertContains(response, 'data-dismiss="modal"')
         response_update = self.client.get(f"/paperclip/update/{self.attachment.pk}/")
         self.assertTemplateUsed(
             response_update, "paperclip/bootstrap4/_attachment_form.html"
         )
-        self.assertContains(response_update, "card card-body")
+        self.assertContains(response_update, "attachment-file-preview")
         self.assertContains(response_update, "btn-secondary")
+
+    @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap4")
+    def test_detail_view_bootstrap4_image_lightbox(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        image_file = BytesIO()
+        Image.new("RGB", size=(100, 100), color=(0, 128, 255)).save(image_file, "png")
+        image_file.seek(0)
+        get_attachment_model().objects.create(
+            content_object=self.object,
+            filetype=self.filetype,
+            attachment_file=SimpleUploadedFile(
+                "photo.png", image_file.read(), content_type="image/png"
+            ),
+            creator=self.user,
+            author="Jane Doe",
+            title="Lake View",
+            legend="Sunset on lake",
+        )
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertContains(response, "attachment-lightbox-trigger")
+        self.assertContains(response, 'data-title="Lake View"')
+        self.assertContains(response, 'data-legend="Sunset on lake"')
+        self.assertContains(response, 'data-author="Jane Doe"')
+
+    @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap4")
+    def test_add_view_ajax(self):
+        perm = Permission.objects.get(codename="add_attachment")
+        self.user.user_permissions.add(perm)
+        self.client.login(username="foo_user", password="foo_password")
+
+        f = SimpleUploadedFile("file.txt", b"file_content")
+        response = self.client.post(
+            f"/paperclip/add-for/test_app/testobject/{self.pk}/",
+            {
+                "embed": "File",
+                "filetype": self.filetype.pk,
+                "next": "/foo-url/",
+                "attachment_file": f,
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(), {"status": "ok", "redirect_url": "/foo-url/"}
+        )
 
     def test_add_view(self):
         perm = Permission.objects.get(codename="add_attachment")

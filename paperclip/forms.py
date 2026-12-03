@@ -129,26 +129,27 @@ class AttachmentForm(forms.ModelForm):
             self.helper.field_class = "col-md-9"
 
             if self.is_creation:
-                form_actions = [
-                    Submit(
-                        "submit_attachment",
-                        _("Submit attachment"),
-                        css_class="btn-primary",
-                    )
-                ]
+                submit_label = _("Submit attachment")
             else:
-                form_actions = [
-                    Button("cancel", _("Cancel"), css_class="btn-secondary"),
-                    Submit(
-                        "submit_attachment",
-                        _("Update attachment"),
-                        css_class="btn-primary",
-                    ),
-                ]
+                submit_label = _("Update attachment")
+
+            form_actions = [
+                Button(
+                    "cancel",
+                    _("Cancel"),
+                    css_class="btn-secondary mr-2",
+                    data_dismiss="modal",
+                ),
+                Submit(
+                    "submit_attachment",
+                    submit_label,
+                    css_class="btn-primary",
+                ),
+            ]
 
             self.helper.form_action = self.form_url
             self.helper.layout.fields.append(
-                FormActions(*form_actions, css_class="form-actions")
+                FormActions(*form_actions, css_class="form-actions text-right mb-0")
             )
 
     def clean(self):

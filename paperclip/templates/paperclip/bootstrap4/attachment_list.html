@@ -1,7 +1,19 @@
 {% load i18n attachments_tags thumbnail static %}
 
 <div class="file-attachment file-attachment-detail">
-    <h3>{% trans "Attached files" %}</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">{% trans "Attached files" %}</h3>
+        {% block permissions_add_attachment %}
+            {% if perms|add_attachment %}
+                <button type="button"
+                        class="btn btn-primary btn-sm add-attachment-action"
+                        data-toggle="modal"
+                        data-target="#attachment-form-modal">
+                    {% trans "Add attachment" %}
+                </button>
+            {% endif %}
+        {% endblock permissions_add_attachment %}
+    </div>
     {% block info_list_attachments %}
     {% endblock info_list_attachments %}
     {% if perms|read_attachment %}
@@ -24,21 +36,85 @@
     {% endif %}
 </div>
 
-{% block permissions_add_attachment %}
-    {% if perms|add_attachment %}
-        <div class="file-attachment-form">
-            <div class="create">
-                {% attachment_form object %}
+{% if perms|add_attachment or perms|change_attachment %}
+<div class="modal fade" id="attachment-form-modal" tabindex="-1" role="dialog" aria-labelledby="attachment-form-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"
+                    id="attachment-form-modal-title"
+                    data-add-title="{% trans "New file attachment" %}"
+                    data-update-title="{% trans "Update" %}">
+                    {% trans "New file attachment" %}
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{% trans "Close" %}">
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
-            <div class="update"></div>
+            <div class="modal-body file-attachment-form">
+                {% if perms|add_attachment %}
+                    <div class="create">
+                        {% attachment_form object %}
+                    </div>
+                {% endif %}
+                <div class="update d-none"></div>
+                <div class="loading text-center py-4 d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="sr-only">{% trans "Loading..." %}</span>
+                    </div>
+                </div>
+            </div>
         </div>
-    {% endif %}
-{% endblock permissions_add_attachment %}
+    </div>
+</div>
+{% endif %}
+
+<div class="modal fade" id="attachment-lightbox-modal" tabindex="-1" role="dialog" aria-labelledby="attachment-lightbox-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="attachment-lightbox-title"></h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="{% trans "Close" %}">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center position-relative p-2">
+                <button type="button"
+                        class="btn btn-dark btn-sm position-absolute attachment-lightbox-prev d-none"
+                        style="left: 1rem; top: 50%; transform: translateY(-50%); opacity: 0.85;"
+                        aria-label="{% trans "Previous" %}">
+                    &lsaquo;
+                </button>
+                <img class="img-fluid attachment-lightbox-img" style="max-height: 75vh; object-fit: contain;" src="" alt="">
+                <button type="button"
+                        class="btn btn-dark btn-sm position-absolute attachment-lightbox-next d-none"
+                        style="right: 1rem; top: 50%; transform: translateY(-50%); opacity: 0.85;"
+                        aria-label="{% trans "Next" %}">
+                    &rsaquo;
+                </button>
+            </div>
+            <div class="modal-footer border-secondary d-flex justify-content-between align-items-center">
+                <div class="text-left small">
+                    <div class="attachment-lightbox-legend"></div>
+                    <div class="text-muted attachment-lightbox-meta"></div>
+                </div>
+                <div class="text-nowrap">
+                    <span class="badge badge-secondary mr-2 attachment-lightbox-counter d-none"></span>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm attachment-lightbox-original">
+                        {% trans "Open original" %}
+                    </a>
+                    <button type="button" class="btn btn-secondary btn-sm ml-1" data-dismiss="modal">
+                        {% trans "Close" %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="confirm-modal"
      data-confirm-delete-heading="{% trans "Confirm file deletion" %}"
      data-confirm-delete-msg="{% trans "Are you sure to delete this file {file} ?" %}"
      data-confirm-delete-close-button="{% trans "Cancel" %}"
      data-confirm-delete-confirm-button="{% trans "Delete" %}"></div>
-<script type="text/javascript" src="{% static "paperclip/spin.min.js" %}"></script>
 <script type="text/javascript" src="{% static "paperclip/paperclip.js" %}"></script>

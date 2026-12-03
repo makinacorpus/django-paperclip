@@ -1,5 +1,14 @@
-{% load i18n crispy_forms_tags %}
+{% load i18n crispy_forms_tags thumbnail %}
 
-<div class="card card-body">
-    {% crispy attachment_form %}
+{% if attachment_form.instance.pk and attachment_form.instance.attachment_file and attachment_form.instance.is_image %}
+<div class="attachment-file-preview mb-3 text-center">
+    <img class="img-thumbnail" style="max-height: 180px;" src="{{ attachment_form.instance.attachment_file|thumbnail_url:'thumbnail' }}" alt="{{ attachment_form.instance.title|default:attachment_form.instance.filename }}">
 </div>
+{% elif attachment_form.instance.pk and attachment_form.instance.attachment_link %}
+<div class="attachment-file-preview mb-3 text-center">
+    <img class="img-thumbnail" style="max-height: 180px;" src="{{ attachment_form.instance.attachment_link }}" alt="{{ attachment_form.instance.title|default:attachment_form.instance.filename }}">
+</div>
+{% else %}
+<div class="attachment-file-preview mb-3 text-center d-none"></div>
+{% endif %}
+{% crispy attachment_form %}
