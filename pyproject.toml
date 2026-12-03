@@ -39,6 +39,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+bootstrap4 = [
+    "django-crispy-forms",
+    "crispy-bootstrap4",
+]
 dev = [
     "coverage",
     "ruff",
@@ -57,8 +61,6 @@ include = ["paperclip*"]
 [tool.ruff]
 target-version = "py311"
 exclude = [
-    "paperclip/migrations",
-    "test_project/test_app/migrations",
 ]
 
 [tool.ruff.lint]

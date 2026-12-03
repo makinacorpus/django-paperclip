@@ -9,14 +9,14 @@ from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonRespons
 from django.shortcuts import get_object_or_404
 from django.template import RequestContext, Template
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods
 
 from paperclip import settings
 
 from .forms import AttachmentForm
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 @permission_required(
     settings.get_attachment_permission("add_attachment"), raise_exception=True
 )
@@ -30,7 +30,10 @@ def add_attachment(
 ):
     model = apps.get_model(app_label, model_name)
     obj = get_object_or_404(model, pk=pk)
-    form = attachment_form(request, request.POST, request.FILES, object=obj)
+    if request.method == "POST":
+        form = attachment_form(request, request.POST, request.FILES, object=obj)
+    else:
+        form = attachment_form(request, object=obj)
     return _handle_attachment_form(
         request,
         obj,
@@ -66,6 +69,10 @@ def update_attachment(
     )
 
 
+def _is_ajax(request):
+    return request.headers.get("x-requested-with") == "XMLHttpRequest"
+
+
 def _handle_attachment_form(request, obj, form, change_msg, success_msg, extra_context):
     if form.is_valid():
         attachment = form.save(request, obj)
@@ -78,6 +85,8 @@ def _handle_attachment_form(request, obj, form, change_msg, success_msg, extra_c
                 change_message=change_msg % attachment.title,
             )
         messages.success(request, success_msg)
+        if _is_ajax(request):
+            return JsonResponse({"status": "ok", "redirect_url": form.success_url()})
         return HttpResponseRedirect(form.success_url())
 
     if request.POST and form.redirect_on_error:
@@ -87,6 +96,10 @@ def _handle_attachment_form(request, obj, form, change_msg, success_msg, extra_c
             for error in errors:
                 errors_message += f"{error['message']}\n"
         messages.error(request, errors_message)
+        if _is_ajax(request):
+            return JsonResponse(
+                {"status": "error", "redirect_url": form.data.get("next")}
+            )
         return HttpResponseRedirect(form.data.get("next"))
 
     template_string = """{% load attachments_tags %}

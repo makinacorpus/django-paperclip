@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{% if object %}Modifier {{ object.name }}{% else %}Ajouter un objet{% endif %} — Paperclip</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4" style="max-width: 640px;">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h1 class="h5 mb-0">{% if object %}Modifier « {{ object.name }} »{% else %}Nouvel objet{% endif %}</h1>
+            <a href="{% url 'testobject_list' %}" class="btn btn-outline-secondary btn-sm">Retour à la liste</a>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                    <input type="text"
+                           name="{{ form.name.html_name }}"
+                           id="{{ form.name.id_for_label }}"
+                           value="{{ form.name.value|default:'' }}"
+                           class="form-control{% if form.name.errors %} is-invalid{% endif %}"
+                           required>
+                    {% for error in form.name.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex justify-content-end">
+                    <a href="{% url 'testobject_list' %}" class="btn btn-secondary mr-2">Annuler</a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}Enregistrer{% else %}Créer{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

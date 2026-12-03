@@ -114,6 +114,19 @@ class AttachmentForm(forms.ModelForm):
                 "update_attachment", kwargs={"attachment_pk": self.instance.pk}
             )
 
+        if settings.get_template_pack() == "bootstrap4":
+            from crispy_forms.helper import FormHelper
+
+            self.helper = FormHelper(form=self)
+            self.helper.template_pack = "bootstrap4"
+            self.helper.form_tag = True
+            self.helper.form_class = "attachment form-horizontal"
+            self.helper.help_text_inline = True
+            self.helper.form_style = "default"
+            self.helper.label_class = "col-md-3"
+            self.helper.field_class = "col-md-9"
+            self.helper.form_action = self.form_url
+
     def clean(self):
         cleaned_data = super().clean()
         if settings.PAPERCLIP_ENABLE_VIDEO or settings.PAPERCLIP_ENABLE_LINK:
@@ -126,12 +139,12 @@ class AttachmentForm(forms.ModelForm):
 
     def clean_attachment_file(self):
         uploaded_image = self.cleaned_data.get("attachment_file", False)
-        is_image = is_an_image(mimetype(uploaded_image))
-        if not self.is_creation:
+        if not self.is_creation and uploaded_image:
             try:
                 uploaded_image.file.readline()
             except FileNotFoundError:
                 return uploaded_image
+        is_image = is_an_image(mimetype(uploaded_image))
         if (
             settings.PAPERCLIP_MAX_BYTES_SIZE_IMAGE
             and uploaded_image.size

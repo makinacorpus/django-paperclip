@@ -37,6 +37,8 @@ INSTALLED_APPS = (
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "crispy_forms",
+    "crispy_bootstrap4",
     "easy_thumbnails",
     "embed_video",
     "paperclip",
@@ -51,6 +53,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "test_project.test_app.middleware.TemplatePackDemoMiddleware",
 ]
 
 ROOT_URLCONF = "test_project.urls"
@@ -102,8 +105,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.8/howto/static-files/
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)
+CRISPY_TEMPLATE_PACK = "bootstrap4"
+
 STATIC_URL = "/static/"
 MEDIA_URL = "/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+THUMBNAIL_ALIASES = {
+    "": {
+        "thumbnail": {"size": (120, 120), "crop": False},
+    },
+}
 PAPERCLIP_ENABLE_VIDEO = True
 PAPERCLIP_FILETYPE_MODEL = "test_app.FileType"
 PAPERCLIP_ATTACHMENT_MODEL = "test_app.Attachment"
