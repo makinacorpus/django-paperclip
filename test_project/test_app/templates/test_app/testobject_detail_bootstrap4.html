@@ -13,7 +13,7 @@
         <h2 class="mb-0">{{ object.name }} <small class="text-muted">(Bootstrap 4)</small></h2>
         <div>
             <a href="{% url 'testobject_list' %}" class="btn btn-outline-secondary btn-sm mr-1">Liste</a>
-            <a href="{% url 'testobject_detail' object.pk %}" class="btn btn-outline-primary btn-sm">Voir en version normale</a>
+            <a href="{% url 'testobject_detail_normal' object.pk %}" class="btn btn-outline-primary btn-sm">Voir en version normale</a>
         </div>
     </div>
 

@@ -5,6 +5,7 @@ from test_project.test_app.forms import TestAttachmentForm
 
 from .views import (
     TestBootstrap4View,
+    TestNormalView,
     TestObjectCreateView,
     TestObjectDeleteView,
     TestObjectListView,
@@ -20,6 +21,12 @@ urlpatterns = [
         TestView.as_view(),
         kwargs={"attachment_form": TestAttachmentForm},
         name="testobject_detail",
+    ),
+    path(
+        "test_object/<int:pk>/normal/",
+        TestNormalView.as_view(),
+        kwargs={"attachment_form": TestAttachmentForm},
+        name="testobject_detail_normal",
     ),
     path(
         "test_object/<int:pk>/bootstrap4/",

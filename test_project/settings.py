@@ -53,7 +53,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "test_project.test_app.middleware.Bootstrap4DemoMiddleware",
+    "test_project.test_app.middleware.TemplatePackDemoMiddleware",
 ]
 
 ROOT_URLCONF = "test_project.urls"
@@ -104,6 +104,9 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.8/howto/static-files/
+
+CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)
+CRISPY_TEMPLATE_PACK = "bootstrap4"
 
 STATIC_URL = "/static/"
 MEDIA_URL = "/"

@@ -70,6 +70,7 @@ class ViewTestCase(TestCase):
         response = self.client.get(f"/test_object/{self.pk}/")
         self.assertContains(response, "You are not allowed to see attachments.")
 
+    @override_settings(PAPERCLIP_TEMPLATE_PACK=None)
     def test_detail_view(self):
         perm = Permission.objects.get(codename="read_attachment")
         self.user.user_permissions.add(perm)
@@ -246,6 +247,7 @@ class ViewTestCase(TestCase):
         regexp = f"foo_user attached paperclip/test_app_testobject/{self.pk}/file{random_suffix_regexp()}.txt"
         self.assertRegex(str(attachment), regexp)
 
+    @override_settings(PAPERCLIP_TEMPLATE_PACK=None)
     def test_update_view(self):
         perm = Permission.objects.get(codename="change_attachment")
         self.user.user_permissions.add(perm)
@@ -1007,6 +1009,24 @@ class SettingsTestCase(TestCase):
     def test_get_template_pack_uses_module_level_default_when_setting_absent(self):
         with patch.object(paperclip.settings, "PAPERCLIP_TEMPLATE_PACK", "custom"):
             self.assertEqual(paperclip.settings.get_template_pack(), "custom")
+
+    def test_get_template_pack_sets_crispy_defaults_when_absent(self):
+        fake_settings = SimpleNamespace(
+            PAPERCLIP_TEMPLATE_PACK="bootstrap4",
+            is_overridden=lambda name: False,
+        )
+        previous_flag = paperclip.settings._AUTO_SET_CRISPY_TEMPLATE_PACK
+        try:
+            with patch.object(paperclip.settings, "settings", fake_settings):
+                self.assertEqual(paperclip.settings.get_template_pack(), "bootstrap4")
+                self.assertEqual(
+                    fake_settings.CRISPY_ALLOWED_TEMPLATE_PACKS, ("bootstrap4",)
+                )
+                self.assertEqual(fake_settings.CRISPY_TEMPLATE_PACK, "bootstrap4")
+                delattr(fake_settings, "PAPERCLIP_TEMPLATE_PACK")
+                self.assertIsNone(paperclip.settings.get_template_pack())
+        finally:
+            paperclip.settings._AUTO_SET_CRISPY_TEMPLATE_PACK = previous_flag
 
 
 @override_settings(MEDIA_ROOT=TemporaryDirectory().name)

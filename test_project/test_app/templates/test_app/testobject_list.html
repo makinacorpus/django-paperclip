@@ -30,7 +30,7 @@
                 <div class="list-group-item d-flex justify-content-between align-items-center">
                     <span><strong>#{{ obj.pk }}</strong> — {{ obj.name }}</span>
                     <div>
-                        <a href="{% url 'testobject_detail' obj.pk %}" class="btn btn-outline-secondary btn-sm mr-1">
+                        <a href="{% url 'testobject_detail_normal' obj.pk %}" class="btn btn-outline-secondary btn-sm mr-1">
                             Version normale
                         </a>
                         <a href="{% url 'testobject_detail_bootstrap4' obj.pk %}" class="btn btn-primary btn-sm mr-2">
