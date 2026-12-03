@@ -10,3 +10,4 @@
 /.venv/
 /.codex/
 /skills/
+/.coverage

@@ -143,10 +143,12 @@
         var $initialCreateForm = $formModal.find('.create form.attachment');
         var addFormUrl = $initialCreateForm.attr('action') || '';
         var addFormNext = $initialCreateForm.find('input[name="next"]').val() || '';
+        var $modalSubmitBtn = $formModal.find('.attachment-modal-submit');
 
         $(document).on('click', '.add-attachment-action', function () {
             var $title = $formModal.find('.modal-title');
             $title.text($title.data('add-title'));
+            $modalSubmitBtn.text($modalSubmitBtn.data('add-label'));
             $formModal.find('.update').empty().addClass('d-none');
             var $create = $formModal.find('.create');
 
@@ -157,25 +159,43 @@
                 }
                 $create.addClass('d-none');
                 $formModal.find('.loading').removeClass('d-none');
+                $modalSubmitBtn.prop('disabled', true);
                 $.get(url, function (html) {
                     $formModal.find('.loading').addClass('d-none');
                     $create.html(html).removeClass('d-none').show();
+                    $modalSubmitBtn.prop('disabled', false);
                     initFormContainer($create);
                 }).fail(function () {
                     $formModal.find('.loading').addClass('d-none');
                     $create.removeClass('d-none').show();
+                    $modalSubmitBtn.prop('disabled', false);
                     initFormContainer($create);
                 });
             } else {
                 $formModal.find('.loading').addClass('d-none');
                 $create.removeClass('d-none').show();
+                $modalSubmitBtn.prop('disabled', false);
                 initFormContainer($create);
+            }
+        });
+
+        $modalSubmitBtn.on('click', function () {
+            var $activeForm = $formModal.find('.create:not(.d-none) form.attachment, .update:not(.d-none) form.attachment').first();
+            if (!$activeForm.length) {
+                return;
+            }
+            var formEl = $activeForm[0];
+            if (typeof formEl.requestSubmit === 'function') {
+                formEl.requestSubmit();
+            } else if (typeof formEl.reportValidity !== 'function' || formEl.reportValidity()) {
+                $activeForm.trigger('submit');
             }
         });
 
         $formModal.on('hidden.bs.modal', function () {
             $formModal.find('.update').empty().addClass('d-none');
             $formModal.find('.loading').addClass('d-none');
+            $modalSubmitBtn.prop('disabled', false);
         });
 
         // Submit form via AJAX so validation errors stay inside the modal
@@ -184,7 +204,7 @@
 
             var $form = $(this);
             var $container = $form.closest('.create, .update');
-            var $submitBtn = $form.find('input[type="submit"], button[type="submit"]');
+            var $submitBtn = $modalSubmitBtn.add($form.find('input[type="submit"], button[type="submit"]'));
             $submitBtn.prop('disabled', true);
 
             $.ajax({
@@ -206,6 +226,7 @@
                 }
                 // Validation error: re-render crispy form inside the modal
                 $container.html(data);
+                $submitBtn.prop('disabled', false);
                 initFormContainer($container);
             }).fail(function () {
                 $submitBtn.prop('disabled', false);
@@ -229,7 +250,9 @@
 
         if ($formModal.length) {
             var $title = $formModal.find('.modal-title');
+            var $submitBtn = $formModal.find('.attachment-modal-submit');
             $title.text($title.data('update-title') + (fileTitle ? ' ' + fileTitle : ''));
+            $submitBtn.text($submitBtn.data('update-label')).prop('disabled', true);
             $formModal.find('.create').addClass('d-none');
             $formModal.find('.update').empty().addClass('d-none');
             $formModal.find('.loading').removeClass('d-none');
@@ -239,9 +262,11 @@
                 var $update = $formModal.find('.update');
                 $formModal.find('.loading').addClass('d-none');
                 $update.html(html).removeClass('d-none');
+                $submitBtn.prop('disabled', false);
                 initFormContainer($update);
             }).fail(function () {
                 $formModal.find('.loading').addClass('d-none');
+                $submitBtn.prop('disabled', false);
             });
         } else {
             var $form = $('.file-attachment-form');

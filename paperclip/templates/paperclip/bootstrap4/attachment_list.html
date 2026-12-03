@@ -38,8 +38,8 @@
 
 {% if perms|add_attachment or perms|change_attachment %}
 <div class="modal fade" id="attachment-form-modal" tabindex="-1" role="dialog" aria-labelledby="attachment-form-modal-title" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content" style="height: 80vh; max-height: 700px;">
             <div class="modal-header">
                 <h5 class="modal-title"
                     id="attachment-form-modal-title"
@@ -63,6 +63,17 @@
                         <span class="sr-only">{% trans "Loading..." %}</span>
                     </div>
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    {% trans "Cancel" %}
+                </button>
+                <button type="button"
+                        class="btn btn-primary attachment-modal-submit"
+                        data-add-label="{% trans "Submit attachment" %}"
+                        data-update-label="{% trans "Update attachment" %}">
+                    {% trans "Submit attachment" %}
+                </button>
             </div>
         </div>
     </div>

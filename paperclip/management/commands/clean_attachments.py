@@ -1,12 +1,11 @@
 import os
+from functools import cmp_to_key
 from itertools import chain
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from paperclip.settings import get_attachment_model
-
-PAPERCLIP_ROOT = os.path.join(settings.MEDIA_ROOT, "paperclip")
 
 
 def splits(path):
@@ -34,26 +33,29 @@ class Command(BaseCommand):
             dest="interactive",
             default=True,
             help="Do NOT prompt the user for input of any kind.",
-            type=bool,
         )
 
     def handle(self, *args, **options):
         interactive = options["interactive"]
         verbosity = int(options.get("verbosity", 1))
+        paperclip_root = os.path.join(settings.MEDIA_ROOT, "paperclip")
         files = get_attachment_model().objects.order_by("attachment_file")
         files = files.values_list("attachment_file", flat=True)
         to_keep = [
-            os.path.join(settings.MEDIA_ROOT, path) for f in files for path in splits(f)
+            os.path.join(settings.MEDIA_ROOT, path)
+            for f in files
+            if f
+            for path in splits(f)
         ]
         to_keep = list(set(to_keep))
-        to_keep.sort(path_cmp)
+        to_keep.sort(key=cmp_to_key(path_cmp))
         to_delete = []
-        for root, dirs, files in os.walk(PAPERCLIP_ROOT):
+        for root, dirs, files in os.walk(paperclip_root):
             for basename in chain(files, [d + "/" for d in dirs]):
                 f = os.path.join(root, basename)
                 if f not in to_keep:
                     to_delete.append(f)
-        to_delete.sort(path_cmp)
+        to_delete.sort(key=cmp_to_key(path_cmp))
         if not to_delete and verbosity >= 1:
             self.stdout.write("No obsolete attached file to remove from disk.\n")
         if to_delete and interactive:
