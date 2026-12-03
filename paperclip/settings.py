@@ -34,6 +34,7 @@ PAPERCLIP_RESIZE_ATTACHMENTS_ON_UPLOAD = getattr(
 )
 PAPERCLIP_TEMPLATE_PACK = getattr(settings, "PAPERCLIP_TEMPLATE_PACK", None)
 
+SUPPORTED_TEMPLATE_PACKS = ("bootstrap4", "bootstrap5")
 
 _AUTO_SET_CRISPY_TEMPLATE_PACK = False
 
@@ -52,11 +53,11 @@ def get_template_pack():
     else:
         template_pack = None
 
-    if template_pack == "bootstrap4":
+    if template_pack in SUPPORTED_TEMPLATE_PACKS:
         if not hasattr(settings, "CRISPY_ALLOWED_TEMPLATE_PACKS"):
-            setattr(settings, "CRISPY_ALLOWED_TEMPLATE_PACKS", ("bootstrap4",))
+            setattr(settings, "CRISPY_ALLOWED_TEMPLATE_PACKS", (template_pack,))
         if not hasattr(settings, "CRISPY_TEMPLATE_PACK"):
-            setattr(settings, "CRISPY_TEMPLATE_PACK", "bootstrap4")
+            setattr(settings, "CRISPY_TEMPLATE_PACK", template_pack)
             _AUTO_SET_CRISPY_TEMPLATE_PACK = True
     return template_pack
 

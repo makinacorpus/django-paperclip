@@ -1,0 +1,56 @@
+{% load i18n crispy_forms_tags thumbnail %}
+
+{% if attachment_form.instance.pk and attachment_form.instance.attachment_file and attachment_form.instance.is_image %}
+<div class="attachment-file-preview mb-3 text-center">
+    <img class="img-thumbnail" style="max-height: 180px;" src="{{ attachment_form.instance.attachment_file|thumbnail_url:'thumbnail' }}" alt="{{ attachment_form.instance.title|default:attachment_form.instance.filename }}">
+</div>
+{% elif attachment_form.instance.pk and attachment_form.instance.attachment_link %}
+<div class="attachment-file-preview mb-3 text-center">
+    <img class="img-thumbnail" style="max-height: 180px;" src="{{ attachment_form.instance.attachment_link }}" alt="{{ attachment_form.instance.title|default:attachment_form.instance.filename }}">
+</div>
+{% else %}
+<div class="attachment-file-preview mb-3 text-center d-none"></div>
+{% endif %}
+
+{% if attachment_form.instance.pk %}
+{% with att=attachment_form.instance %}
+<dl class="row small bg-light border rounded px-2 py-2 mx-0 mb-3 attachment-readonly-info">
+    {% if att.attachment_file %}
+        <dt class="col-sm-4 text-muted">{% trans "Current file" %}</dt>
+        <dd class="col-sm-8 mb-1 text-break">
+            <a href="{{ att.attachment_file.url }}" target="_blank" rel="noopener noreferrer">{{ att.filename }}</a>
+        </dd>
+    {% elif att.attachment_video %}
+        <dt class="col-sm-4 text-muted">{% trans "Video URL" %}</dt>
+        <dd class="col-sm-8 mb-1 text-break">
+            <a href="{{ att.attachment_video }}" target="_blank" rel="noopener noreferrer">{{ att.attachment_video }}</a>
+        </dd>
+    {% elif att.attachment_link %}
+        <dt class="col-sm-4 text-muted">{% trans "Picture URL" %}</dt>
+        <dd class="col-sm-8 mb-1 text-break">
+            <a href="{{ att.attachment_link }}" target="_blank" rel="noopener noreferrer">{{ att.attachment_link }}</a>
+        </dd>
+    {% endif %}
+    {% if att.creator %}
+        <dt class="col-sm-4 text-muted">{% trans "Creator" %}</dt>
+        <dd class="col-sm-8 mb-1">{{ att.creator }}</dd>
+    {% endif %}
+    {% if att.date_insert %}
+        <dt class="col-sm-4 text-muted">{% trans "Insertion date" %}</dt>
+        <dd class="col-sm-8 mb-1">{{ att.date_insert }}</dd>
+    {% endif %}
+    {% if att.date_update %}
+        <dt class="col-sm-4 text-muted">{% trans "Updated on" %}</dt>
+        <dd class="col-sm-8 mb-1">{{ att.date_update }}</dd>
+    {% endif %}
+    {% if att.attachment_file and att.mimetype %}
+        <dt class="col-sm-4 text-muted">{% trans "MIME type" %}</dt>
+        <dd class="col-sm-8 mb-1">{{ att.mimetype }}</dd>
+    {% endif %}
+    <dt class="col-sm-4 text-muted mb-0">{% trans "Starred" %}</dt>
+    <dd class="col-sm-8 mb-0">{{ att.starred|yesno:_("Yes,No") }}</dd>
+</dl>
+{% endwith %}
+{% endif %}
+
+{% crispy attachment_form %}

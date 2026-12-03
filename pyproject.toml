@@ -43,6 +43,10 @@ bootstrap4 = [
     "django-crispy-forms",
     "crispy-bootstrap4",
 ]
+bootstrap5 = [
+    "django-crispy-forms",
+    "crispy-bootstrap5",
+]
 dev = [
     "coverage",
     "ruff",

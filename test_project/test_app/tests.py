@@ -84,6 +84,12 @@ class ViewTestCase(TestCase):
         self.assertTemplateNotUsed(
             response, "paperclip/bootstrap4/_attachment_table.html"
         )
+        self.assertTemplateNotUsed(
+            response, "paperclip/bootstrap5/attachment_list.html"
+        )
+        self.assertTemplateNotUsed(
+            response, "paperclip/bootstrap5/_attachment_table.html"
+        )
         self.assertContains(response, "Attached files")
         self.assertContains(response, "foo title")
         self.assertContains(response, "foo-title")
@@ -206,6 +212,148 @@ class ViewTestCase(TestCase):
         self.assertContains(response, 'data-title="Lake View"')
         self.assertContains(response, 'data-legend="Sunset on lake"')
         self.assertContains(response, 'data-author="Jane Doe"')
+
+    @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap5")
+    def test_detail_view_bootstrap5(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        perm_add = Permission.objects.get(codename="add_attachment")
+        perm_change = Permission.objects.get(codename="change_attachment")
+        perm_delete = Permission.objects.get(codename="delete_attachment")
+        self.user.user_permissions.add(perm_read, perm_add, perm_change, perm_delete)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/attachment_list.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/_attachment_table.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/_attachment_form.html")
+        self.assertContains(response, "table-responsive")
+        self.assertContains(response, "table-striped")
+        self.assertContains(response, 'thead class="table-light"')
+        self.assertContains(response, ">Name</th>")
+        self.assertContains(response, ">Updated on</th>")
+        self.assertNotContains(response, ">Insertion date</th>")
+        self.assertContains(response, "btn-outline-secondary dropdown-toggle")
+        self.assertContains(response, 'data-bs-toggle="dropdown"')
+        self.assertContains(response, 'data-bs-popper-config=\'{"strategy":"fixed"}\'')
+        self.assertContains(response, "dropdown-menu dropdown-menu-end")
+        self.assertContains(response, "dropdown-item update-action")
+        self.assertContains(response, "dropdown-item text-danger delete-action")
+        self.assertContains(response, 'id="attachment-form-modal"')
+        self.assertContains(response, "modal-dialog-scrollable")
+        self.assertContains(response, "attachment-modal-submit")
+        self.assertContains(response, 'id="attachment-lightbox-modal"')
+        self.assertContains(response, "add-attachment-action")
+        self.assertContains(response, 'data-bs-toggle="modal"')
+        self.assertContains(response, 'data-bs-target="#attachment-form-modal"')
+        self.assertContains(response, "btn-close")
+        self.assertContains(response, "visually-hidden")
+        self.assertContains(response, "attachment-file-preview")
+        self.assertContains(response, "form-control")
+        self.assertContains(response, "form-check-input")
+        self.assertContains(response, "btn-primary")
+        self.assertContains(response, 'data-bs-dismiss="modal"')
+        response_update = self.client.get(f"/paperclip/update/{self.attachment.pk}/")
+        self.assertTemplateUsed(
+            response_update, "paperclip/bootstrap5/_attachment_form.html"
+        )
+        self.assertContains(response_update, "attachment-file-preview")
+        self.assertContains(response_update, "attachment-readonly-info")
+        self.assertContains(response_update, "Current file")
+        self.assertContains(response_update, "Creator")
+        self.assertContains(response_update, "Insertion date")
+        self.assertContains(response_update, "Updated on")
+        self.assertContains(response_update, "MIME type")
+        self.assertContains(response_update, "Starred")
+
+    def test_detail_view_bootstrap5_demo_route(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        perm_add = Permission.objects.get(codename="add_attachment")
+        self.user.user_permissions.add(perm_read, perm_add)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/bootstrap5/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "test_app/testobject_detail_bootstrap5.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/attachment_list.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/_attachment_table.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/_attachment_form.html")
+        self.assertContains(response, "bootstrap-5-confirm.js")
+        self.assertNotContains(response, "jquery")
+
+        # Navigating from /bootstrap5/ to /bootstrap4/ must use bootstrap4 templates
+        response_bs4 = self.client.get(
+            f"/test_object/{self.pk}/bootstrap4/",
+            HTTP_REFERER=f"http://testserver/test_object/{self.pk}/bootstrap5/",
+        )
+        self.assertEqual(response_bs4.status_code, 200)
+        self.assertTemplateUsed(
+            response_bs4, "paperclip/bootstrap4/attachment_list.html"
+        )
+        self.assertTemplateNotUsed(
+            response_bs4, "paperclip/bootstrap5/attachment_list.html"
+        )
+
+    @override_settings(CRISPY_TEMPLATE_PACK="bootstrap5")
+    def test_detail_view_uses_crispy_bootstrap5_fallback(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/attachment_list.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/_attachment_table.html")
+
+    @override_settings(
+        CRISPY_TEMPLATE_PACK="bootstrap4", PAPERCLIP_TEMPLATE_PACK="bootstrap5"
+    )
+    def test_paperclip_template_pack_overrides_crispy_bootstrap5(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertTemplateUsed(response, "paperclip/bootstrap5/attachment_list.html")
+
+    @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap5")
+    def test_detail_view_bootstrap5_image_lightbox(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        image_file = BytesIO()
+        Image.new("RGB", size=(100, 100), color=(0, 128, 255)).save(image_file, "png")
+        image_file.seek(0)
+        get_attachment_model().objects.create(
+            content_object=self.object,
+            filetype=self.filetype,
+            attachment_file=SimpleUploadedFile(
+                "photo_bs5.png", image_file.read(), content_type="image/png"
+            ),
+            creator=self.user,
+            author="Jane Doe",
+            title="Lake View BS5",
+            legend="Sunset on lake",
+        )
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertContains(response, "attachment-lightbox-trigger")
+        self.assertContains(response, 'data-title="Lake View BS5"')
+        self.assertContains(response, 'data-legend="Sunset on lake"')
+        self.assertContains(response, 'data-author="Jane Doe"')
+
+    @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap5")
+    def test_add_view_ajax_bootstrap5(self):
+        perm = Permission.objects.get(codename="add_attachment")
+        self.user.user_permissions.add(perm)
+        self.client.login(username="foo_user", password="foo_password")
+
+        f = SimpleUploadedFile("file.txt", b"file_content")
+        response = self.client.post(
+            f"/paperclip/add-for/test_app/testobject/{self.pk}/",
+            {
+                "embed": "File",
+                "filetype": self.filetype.pk,
+                "next": "/foo-url/",
+                "attachment_file": f,
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok", "redirect_url": "/foo-url/"})
 
     @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap4")
     def test_add_view_ajax(self):
@@ -1011,22 +1159,24 @@ class SettingsTestCase(TestCase):
             self.assertEqual(paperclip.settings.get_template_pack(), "custom")
 
     def test_get_template_pack_sets_crispy_defaults_when_absent(self):
-        fake_settings = SimpleNamespace(
-            PAPERCLIP_TEMPLATE_PACK="bootstrap4",
-            is_overridden=lambda name: False,
-        )
-        previous_flag = paperclip.settings._AUTO_SET_CRISPY_TEMPLATE_PACK
-        try:
-            with patch.object(paperclip.settings, "settings", fake_settings):
-                self.assertEqual(paperclip.settings.get_template_pack(), "bootstrap4")
-                self.assertEqual(
-                    fake_settings.CRISPY_ALLOWED_TEMPLATE_PACKS, ("bootstrap4",)
+        for pack in ("bootstrap4", "bootstrap5"):
+            with self.subTest(pack=pack):
+                fake_settings = SimpleNamespace(
+                    PAPERCLIP_TEMPLATE_PACK=pack,
+                    is_overridden=lambda name: False,
                 )
-                self.assertEqual(fake_settings.CRISPY_TEMPLATE_PACK, "bootstrap4")
-                delattr(fake_settings, "PAPERCLIP_TEMPLATE_PACK")
-                self.assertIsNone(paperclip.settings.get_template_pack())
-        finally:
-            paperclip.settings._AUTO_SET_CRISPY_TEMPLATE_PACK = previous_flag
+                previous_flag = paperclip.settings._AUTO_SET_CRISPY_TEMPLATE_PACK
+                try:
+                    with patch.object(paperclip.settings, "settings", fake_settings):
+                        self.assertEqual(paperclip.settings.get_template_pack(), pack)
+                        self.assertEqual(
+                            fake_settings.CRISPY_ALLOWED_TEMPLATE_PACKS, (pack,)
+                        )
+                        self.assertEqual(fake_settings.CRISPY_TEMPLATE_PACK, pack)
+                        delattr(fake_settings, "PAPERCLIP_TEMPLATE_PACK")
+                        self.assertIsNone(paperclip.settings.get_template_pack())
+                finally:
+                    paperclip.settings._AUTO_SET_CRISPY_TEMPLATE_PACK = previous_flag
 
 
 @override_settings(MEDIA_ROOT=TemporaryDirectory().name)

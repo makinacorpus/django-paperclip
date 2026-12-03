@@ -71,7 +71,7 @@ ALTER TABLE paperclip_attachment ADD COLUMN attachment_video VARCHAR(200) NOT NU
    <script src="{% static 'paperclip/paperclip.js' %}" type="text/javascript"></script>
    ```
 
-   If you use Bootstrap 3 or Bootstrap 4, include `paperclip/bootstrap-3-confirm.js` or `paperclip/bootstrap-4-confirm.js` instead of `paperclip/bootstrap-confirm.js`.
+   If you use Bootstrap 3, Bootstrap 4, or Bootstrap 5, include `paperclip/bootstrap-3-confirm.js`, `paperclip/bootstrap-4-confirm.js`, or `paperclip/bootstrap-5-confirm.js` instead of `paperclip/bootstrap-confirm.js`.
 
 4. **Include the attachment list and upload form** in your object detail template:
 
@@ -140,7 +140,7 @@ ALTER TABLE paperclip_attachment ADD COLUMN attachment_video VARCHAR(200) NOT NU
 | `PAPERCLIP_ALLOWED_EXTENSIONS` | `None` | List/iterable of allowed lowercase file extensions without leading dots (e.g. `['pdf', 'jpg', 'png']`). When set, file extension and actual MIME type (via `python-magic`) are validated. |
 | `PAPERCLIP_EXTRA_ALLOWED_MIMETYPES` | `{}` | Mapping of extension to additional allowed MIME types (e.g. `{'geojson': ['application/json']}`). |
 | `PAPERCLIP_RANDOM_SUFFIX_SIZE` | `12` | Length of the random alphanumeric suffix appended to stored filenames. |
-| `PAPERCLIP_TEMPLATE_PACK` | `CRISPY_TEMPLATE_PACK` or `None` | Template pack to use for rendering attachments. Automatically falls back to `CRISPY_TEMPLATE_PACK` when not set; if specified, `PAPERCLIP_TEMPLATE_PACK` takes precedence. Set to `'bootstrap4'` to use the built-in Bootstrap 4 templates and `django-crispy-forms` layout. |
+| `PAPERCLIP_TEMPLATE_PACK` | `CRISPY_TEMPLATE_PACK` or `None` | Template pack to use for rendering attachments. Automatically falls back to `CRISPY_TEMPLATE_PACK` when not set; if specified, `PAPERCLIP_TEMPLATE_PACK` takes precedence. Set to `'bootstrap4'` or `'bootstrap5'` to use the built-in Bootstrap 4 / Bootstrap 5 templates and `django-crispy-forms` layout. |
 
 ---
 
@@ -199,6 +199,47 @@ To enable them:
 
 When `CRISPY_TEMPLATE_PACK = 'bootstrap4'` is configured in your project, Paperclip automatically uses the Bootstrap 4 templates without needing `PAPERCLIP_TEMPLATE_PACK`. If `PAPERCLIP_TEMPLATE_PACK` is explicitly set, it takes precedence over `CRISPY_TEMPLATE_PACK`. When `'bootstrap4'` is active, `AttachmentForm` is automatically configured with a Bootstrap 4 `FormHelper` (horizontal form with `FormActions`), and `CRISPY_ALLOWED_TEMPLATE_PACKS` / `CRISPY_TEMPLATE_PACK` default to `'bootstrap4'` if not already defined.
 
+### Bootstrap 5 Template Pack
+
+Built-in Bootstrap 5 templates are also provided under `paperclip/bootstrap5/`:
+
+- `paperclip/bootstrap5/attachment_list.html`
+- `paperclip/bootstrap5/_attachment_table.html`
+- `paperclip/bootstrap5/_attachment_form.html`
+
+To enable them:
+
+1. Install `paperclip` with the `bootstrap5` extra (which installs `django-crispy-forms` and `crispy-bootstrap5`), and add them to `INSTALLED_APPS`:
+
+   ```bash
+   pip install paperclip[bootstrap5]
+   ```
+
+   ```python
+   INSTALLED_APPS = [
+       # ...
+       'crispy_forms',
+       'crispy_bootstrap5',
+       'paperclip',
+   ]
+   ```
+
+2. Set `CRISPY_TEMPLATE_PACK = 'bootstrap5'` (or `PAPERCLIP_TEMPLATE_PACK = 'bootstrap5'`) in `settings.py`:
+
+   ```python
+   CRISPY_TEMPLATE_PACK = 'bootstrap5'
+   # Or override specifically for paperclip:
+   # PAPERCLIP_TEMPLATE_PACK = 'bootstrap5'
+   ```
+
+3. Include `paperclip/bootstrap-5-confirm.js` for deletion confirmation modals:
+
+   ```html
+   <script src="{% static 'paperclip/bootstrap-5-confirm.js' %}" type="text/javascript"></script>
+   ```
+
+When `CRISPY_TEMPLATE_PACK = 'bootstrap5'` is configured in your project, Paperclip automatically uses the Bootstrap 5 templates without needing `PAPERCLIP_TEMPLATE_PACK`. If `PAPERCLIP_TEMPLATE_PACK` is explicitly set, it takes precedence over `CRISPY_TEMPLATE_PACK`. When `'bootstrap5'` is active, `AttachmentForm` is automatically configured with a Bootstrap 5 `FormHelper`, and `CRISPY_ALLOWED_TEMPLATE_PACKS` / `CRISPY_TEMPLATE_PACK` default to `'bootstrap5'` if not already defined.
+
 ---
 
 ## Template Tags and Filters
@@ -247,7 +288,7 @@ context['attachment_form_class'] = MyAttachmentForm
 
 ### `get_template_pack`
 
-Returns the configured `PAPERCLIP_TEMPLATE_PACK` value (e.g. `'bootstrap4'` or `None`).
+Returns the configured `PAPERCLIP_TEMPLATE_PACK` value (e.g. `'bootstrap4'`, `'bootstrap5'`, or `None`).
 
 ```django
 {% get_template_pack as template_pack %}
@@ -329,7 +370,7 @@ python manage.py clean_attachments --noinput
 Install development dependencies and run the test suite:
 
 ```bash
-pip install -e .[dev,bootstrap4]
+pip install -e .[dev,bootstrap4,bootstrap5]
 python manage.py test
 ```
 

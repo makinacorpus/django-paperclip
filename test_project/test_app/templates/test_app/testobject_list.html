@@ -33,8 +33,11 @@
                         <a href="{% url 'testobject_detail_normal' obj.pk %}" class="btn btn-outline-secondary btn-sm mr-1">
                             Version normale
                         </a>
-                        <a href="{% url 'testobject_detail_bootstrap4' obj.pk %}" class="btn btn-primary btn-sm mr-2">
+                        <a href="{% url 'testobject_detail_bootstrap4' obj.pk %}" class="btn btn-primary btn-sm mr-1">
                             Version Bootstrap 4
+                        </a>
+                        <a href="{% url 'testobject_detail_bootstrap5' obj.pk %}" class="btn btn-success btn-sm mr-2">
+                            Version Bootstrap 5
                         </a>
                         <a href="{% url 'testobject_update' obj.pk %}" class="btn btn-outline-info btn-sm mr-1">
                             Modifier

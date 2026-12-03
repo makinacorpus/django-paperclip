@@ -39,6 +39,7 @@ INSTALLED_APPS = (
     "django.contrib.staticfiles",
     "crispy_forms",
     "crispy_bootstrap4",
+    "crispy_bootstrap5",
     "easy_thumbnails",
     "embed_video",
     "paperclip",
@@ -105,7 +106,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.8/howto/static-files/
 
-CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4",)
+CRISPY_ALLOWED_TEMPLATE_PACKS = ("bootstrap4", "bootstrap5")
 CRISPY_TEMPLATE_PACK = "bootstrap4"
 
 STATIC_URL = "/static/"
