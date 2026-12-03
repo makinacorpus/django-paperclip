@@ -114,11 +114,12 @@ class AttachmentForm(forms.ModelForm):
                 "update_attachment", kwargs={"attachment_pk": self.instance.pk}
             )
 
-        if settings.get_template_pack() == "bootstrap4":
+        template_pack = settings.get_template_pack()
+        if template_pack in settings.SUPPORTED_TEMPLATE_PACKS:
             from crispy_forms.helper import FormHelper
 
             self.helper = FormHelper(form=self)
-            self.helper.template_pack = "bootstrap4"
+            self.helper.template_pack = template_pack
             self.helper.form_tag = True
             self.helper.form_class = "attachment form-horizontal"
             self.helper.help_text_inline = True

@@ -1,0 +1,131 @@
+{% load i18n attachments_tags thumbnail static embed_video_tags %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover table-bordered mb-0">
+        <thead class="table-light">
+            <tr>
+                <th scope="col" class="w-auto">{% trans "Name" %}</th>
+                <th scope="col" class="w-auto">{% trans "Legend" %}</th>
+                <th scope="col" class="w-auto">{% trans "Author" %}</th>
+                <th scope="col" class="w-auto">{% trans "Updated on" %}</th>
+                {% block extra_column_header %}{% endblock %}
+                {% block actions_attachment_header %}
+                    <th scope="col" class="w-auto">{% trans "Actions" %}</th>
+                {% endblock actions_attachment_header %}
+            </tr>
+        </thead>
+        <tbody>
+        {% for att in attachments_list %}
+        <tr data-id="{{ att.pk }}"
+            data-title="{{ att.filename }}">
+            <td class="align-middle">
+                {% if att.attachment_file %}
+                    {% if att.is_image %}
+                        <a href="{{ att.attachment_file.url }}"
+                           class="attachment-lightbox-trigger d-inline-flex flex-column align-items-start"
+                           data-src="{{ att.attachment_file.url }}"
+                           data-title="{{ att.title|default:att.filename }}"
+                           data-legend="{{ att.legend|default:'' }}"
+                           data-author="{{ att.author|default:'' }}"
+                           data-license="{{ att.license.label|default:'' }}">
+                            <img class="img-thumbnail" style="max-width: 120px; max-height: 90px; object-fit: contain;" src="{{ att.attachment_file|thumbnail_url:'thumbnail' }}" alt="{{ att.title|default:att.filename }}" title="{{ att.title|default:att.filename }}">
+                            <span class="small text-break mt-1">{{ att.title|default:att.filename }}</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ att.attachment_file.url }}" target="_blank" rel="noopener noreferrer" class="d-inline-flex align-items-center">
+                            <img class="me-2 flex-shrink-0" src="{% get_static_prefix %}paperclip/fileicons/{{ att|icon_name }}.png" alt=""/>
+                            <span class="text-break">{{ att.title|default:att.filename }}</span>
+                        </a>
+                    {% endif %}
+                {% elif att.attachment_video %}
+                    {% video att.attachment_video as video %}
+                    <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer" class="d-inline-flex flex-column align-items-start">
+                        <img class="img-thumbnail" style="max-width: 120px; max-height: 90px; object-fit: contain;" src="{{ video.thumbnail }}" alt="{{ att.title|default:att.filename }}" title="{{ att.title|default:att.filename }}">
+                        <span class="small text-break mt-1">{{ att.title|default:att.filename }}</span>
+                    </a>
+                    {% endvideo %}
+                {% elif att.attachment_link %}
+                    <a href="{{ att.attachment_link }}"
+                       class="attachment-lightbox-trigger d-inline-flex flex-column align-items-start"
+                       data-src="{{ att.attachment_link }}"
+                       data-title="{{ att.title|default:att.filename }}"
+                       data-legend="{{ att.legend|default:'' }}"
+                       data-author="{{ att.author|default:'' }}"
+                       data-license="{{ att.license.label|default:'' }}">
+                        <img class="img-thumbnail" style="max-width: 120px; max-height: 90px; object-fit: contain;" src="{{ att.attachment_link }}" alt="{{ att.title|default:att.filename }}" title="{{ att.title|default:att.filename }}">
+                        <span class="small text-break mt-1">{{ att.title|default:att.filename }}</span>
+                    </a>
+                {% endif %}
+            </td>
+            <td class="align-middle text-break">{{ att.legend }}</td>
+            <td class="align-middle">
+                {% if att.author %}<p class="mb-0">{{ att.author }}</p>{% endif %}
+                {% if att.license %}<p class="mb-0"><small class="text-muted"><i>{{ att.license.label }}</i></small></p>{% endif %}
+            </td>
+            <td class="align-middle">{{ att.date_update }}</td>
+            {% block extra_column_data %}{% endblock %}
+            {% block actions_attachment_data %}
+                <td class="align-middle text-nowrap">
+                {% block star_attachment %}
+                    {% if perms|change_attachment %}
+                    <a href="#"
+                       class="btn btn-sm btn-link p-0 me-2 {{ att.starred|yesno:"unstar,star" }}"
+                       data-star-url="{% url 'star_attachment' att.pk %}"
+                       title="{% if att.starred %}{% trans "Remove star" %}{% else %}{% trans "Star item" %}{% endif %}">
+                       <img src="{% get_static_prefix %}paperclip/star-{{ att.starred|yesno:"on,off" }}.svg" alt=""/>
+                    </a>
+                    {% else %}
+                        <img class="me-2" src="{% get_static_prefix %}paperclip/star-{{ att.starred|yesno:"on,off" }}.svg" alt=""/>
+                    {% endif %}
+                {% endblock star_attachment %}
+                {% if perms|change_attachment or perms|delete_attachment %}
+                    <div class="btn-group" role="group">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                data-bs-popper-config='{"strategy":"fixed"}'
+                                aria-expanded="false"
+                                title="{% trans "Actions" %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="align-text-bottom" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/>
+                                <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/>
+                            </svg>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% block change_attachment %}
+                                {% if perms|change_attachment %}
+                                    <li>
+                                        <a href="#"
+                                           class="dropdown-item update-action"
+                                           data-update-url="{% url 'update_attachment' att.pk %}?next={{ attachment_form_next|urlencode }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="me-2 align-text-bottom text-primary" viewBox="0 0 16 16" aria-hidden="true">
+                                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                                <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                                            </svg>{% trans "Update" %}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endblock change_attachment %}
+                            {% block delete_attachment %}
+                                {% if perms|delete_attachment %}
+                                    <li>
+                                        <a href="#"
+                                           class="dropdown-item text-danger delete-action"
+                                           data-delete-url="{% url 'delete_attachment' att.pk %}?next={{ attachment_form_next|urlencode }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="me-2 align-text-bottom" viewBox="0 0 16 16" aria-hidden="true">
+                                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                                            </svg>{% trans "Delete" %}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endblock delete_attachment %}
+                        </ul>
+                    </div>
+                {% endif %}
+                </td>
+            {% endblock actions_attachment_data %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

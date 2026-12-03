@@ -31,7 +31,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install .[dev,bootstrap4] -U
+        pip install .[dev,bootstrap4,bootstrap5] -U
         if [[ ${{ matrix.django-version }} == dev ]]; then
           pip install -e git+https://github.com/django/django@master#egg=django;
         else

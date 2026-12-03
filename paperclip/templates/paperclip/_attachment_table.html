@@ -2,6 +2,8 @@
 {% get_template_pack as template_pack %}
 {% if template_pack == "bootstrap4" %}
     {% include "paperclip/bootstrap4/_attachment_table.html" %}
+{% elif template_pack == "bootstrap5" %}
+    {% include "paperclip/bootstrap5/_attachment_table.html" %}
 {% else %}
 <table class="table">
     <thead>

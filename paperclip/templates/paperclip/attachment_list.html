@@ -2,6 +2,8 @@
 {% get_template_pack as template_pack %}
 {% if template_pack == "bootstrap4" %}
     {% include "paperclip/bootstrap4/attachment_list.html" %}
+{% elif template_pack == "bootstrap5" %}
+    {% include "paperclip/bootstrap5/attachment_list.html" %}
 {% else %}
 <div class="file-attachment file-attachment-detail">
     <h3>{% trans "Attached files" %}</h3>

@@ -82,3 +82,15 @@ class TestBootstrap4View(DetailView):
             "testobject_detail_bootstrap4", kwargs={"pk": self.object.pk}
         )
         return context
+
+
+class TestBootstrap5View(DetailView):
+    model = TestObject
+    template_name = "test_app/testobject_detail_bootstrap5.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["attachment_form_next"] = reverse(
+            "testobject_detail_bootstrap5", kwargs={"pk": self.object.pk}
+        )
+        return context
