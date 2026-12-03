@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paperclip"
-version = "2.7.4"
+version = "2.8.0
 description = "Attach files to Django models"
 readme = "README.md"
 license = "LGPL-3.0-or-later"
@@ -36,7 +36,6 @@ dependencies = [
     "easy-thumbnails",
     "django-embed-video",
     "python-magic",
-    "build>=1.6.1",
 ]
 
 [project.optional-dependencies]
@@ -51,6 +50,7 @@ bootstrap5 = [
 dev = [
     "coverage",
     "ruff",
+    "build>=1.6.1",
 ]
 
 [project.urls]
