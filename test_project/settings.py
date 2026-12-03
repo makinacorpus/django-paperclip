@@ -53,6 +53,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "test_project.test_app.middleware.Bootstrap4DemoMiddleware",
 ]
 
 ROOT_URLCONF = "test_project.urls"
@@ -106,6 +107,12 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 MEDIA_URL = "/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+THUMBNAIL_ALIASES = {
+    "": {
+        "thumbnail": {"size": (120, 120), "crop": False},
+    },
+}
 PAPERCLIP_ENABLE_VIDEO = True
 PAPERCLIP_FILETYPE_MODEL = "test_app.FileType"
 PAPERCLIP_ATTACHMENT_MODEL = "test_app.Attachment"

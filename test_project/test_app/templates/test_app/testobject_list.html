@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Paperclip — Demo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Paperclip — Test App</h1>
+        <div>
+            <a href="{% url 'testobject_create' %}" class="btn btn-success btn-sm mr-2">+ Ajouter un objet</a>
+            <a href="/admin/" class="btn btn-outline-secondary btn-sm">Admin Django</a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if object_list %}
+        <div class="list-group">
+            {% for obj in object_list %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><strong>#{{ obj.pk }}</strong> — {{ obj.name }}</span>
+                    <div>
+                        <a href="{% url 'testobject_detail' obj.pk %}" class="btn btn-outline-secondary btn-sm mr-1">
+                            Version normale
+                        </a>
+                        <a href="{% url 'testobject_detail_bootstrap4' obj.pk %}" class="btn btn-primary btn-sm mr-2">
+                            Version Bootstrap 4
+                        </a>
+                        <a href="{% url 'testobject_update' obj.pk %}" class="btn btn-outline-info btn-sm mr-1">
+                            Modifier
+                        </a>
+                        <a href="{% url 'testobject_delete' obj.pk %}" class="btn btn-outline-danger btn-sm">
+                            Supprimer
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Aucun <code>TestObject</code> pour le moment.
+            <a href="{% url 'testobject_create' %}" class="alert-link">Créer le premier objet</a>.
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

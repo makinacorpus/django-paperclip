@@ -4,8 +4,11 @@ import magic
 def mimetype(attachment_file):
     if not attachment_file:
         return None
-    attachment_file.file.seek(0)
-    mt = magic.from_buffer(attachment_file.file.read(), mime=True)
+    try:
+        attachment_file.file.seek(0)
+        mt = magic.from_buffer(attachment_file.file.read(), mime=True)
+    except FileNotFoundError:
+        return None
     return mt
 
 

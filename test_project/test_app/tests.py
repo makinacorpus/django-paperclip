@@ -1065,6 +1065,14 @@ class UtilsAndValidatorsTestCase(TestCase):
         self.assertTrue(is_an_image("image/png"))
         self.assertFalse(is_an_image("text/plain"))
 
+    def test_mimetype_returns_none_when_file_missing_on_disk(self):
+        class MissingFile:
+            @property
+            def file(self):
+                raise FileNotFoundError
+
+        self.assertIsNone(mimetype(MissingFile()))
+
     def test_file_validator_equality(self):
         v1 = FileValidator()
         v1.message = "error"
