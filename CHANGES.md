@@ -1,6 +1,18 @@
-=========
 CHANGELOG
 =========
+
+2.8.0      (2026-12-03)
+=======================
+
+**Features**
+
+* Include Bootstrap 5 template pack
+* Include Bootstrap 4 template pack
+
+**IMPROVEMENTS**
+
+* Jquery code to VanillaJS
+
 
 2.7.4      (2025-03-03)
 =======================
