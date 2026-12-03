@@ -36,6 +36,7 @@ dependencies = [
     "easy-thumbnails",
     "django-embed-video",
     "python-magic",
+    "build>=1.6.1",
 ]
 
 [project.optional-dependencies]
@@ -57,10 +58,19 @@ Homepage = "https://github.com/makinacorpus/django-paperclip"
 Download = "https://pypi.python.org/pypi/paperclip/"
 
 [tool.setuptools]
-include-package-data = true
+include-package-data = false
 
 [tool.setuptools.packages.find]
 include = ["paperclip*"]
+
+[tool.setuptools.package-data]
+paperclip = [
+    "locale/**/*.mo",
+    "templates/**/*.html",
+    "static/**/*.png",
+    "static/**/*.svg",
+    "static/**/*.js",
+]
 
 [tool.ruff]
 target-version = "py311"
