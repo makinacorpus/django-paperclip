@@ -149,7 +149,10 @@ class AttachmentForm(forms.ModelForm):
 
             self.helper.form_action = self.form_url
             self.helper.layout.fields.append(
-                FormActions(*form_actions, css_class="form-actions text-right mb-0")
+                FormActions(
+                    *form_actions,
+                    css_class="form-actions d-flex justify-content-end mb-0",
+                )
             )
 
     def clean(self):
