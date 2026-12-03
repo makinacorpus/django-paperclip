@@ -3,11 +3,10 @@
     <table class="table table-striped table-hover table-bordered mb-0">
         <thead class="thead-light">
             <tr>
-                <th scope="col" class="w-auto">{% trans "Filename" %}</th>
+                <th scope="col" class="w-auto">{% trans "Name" %}</th>
                 <th scope="col" class="w-auto">{% trans "Legend" %}</th>
                 <th scope="col" class="w-auto">{% trans "Author" %}</th>
-                <th scope="col" class="w-auto">{% trans "Insertion date" %}</th>
-                <th scope="col" class="w-auto">{% trans "Update date" %}</th>
+                <th scope="col" class="w-auto">{% trans "Updated on" %}</th>
                 {% block extra_column_header %}{% endblock %}
                 {% block actions_attachment_header %}
                     <th scope="col" class="w-auto">{% trans "Actions" %}</th>
@@ -62,7 +61,6 @@
                 {% if att.author %}<p class="mb-0">{{ att.author }}</p>{% endif %}
                 {% if att.license %}<p class="mb-0"><small class="text-muted"><i>{{ att.license.label }}</i></small></p>{% endif %}
             </td>
-            <td class="align-middle">{{ att.date_insert }}</td>
             <td class="align-middle">{{ att.date_update }}</td>
             {% block extra_column_data %}{% endblock %}
             {% block actions_attachment_data %}

@@ -216,3 +216,36 @@ msgstr "Favoriser le fichier %s"
 #, python-format
 msgid "Unstar attachment %s"
 msgstr "Défavoriser le fichier %s"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Updated on"
+msgstr "Modifié le"
+
+msgid "Add attachment"
+msgstr "Ajouter un fichier"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Loading..."
+msgstr "Chargement..."
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Open original"
+msgstr "Ouvrir l'original"
+
+msgid "Current file"
+msgstr "Fichier actuel"
+
+msgid "MIME type"
+msgstr "Type MIME"
+
+msgid "Yes,No"
+msgstr "Oui,Non"

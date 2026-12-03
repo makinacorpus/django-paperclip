@@ -9,14 +9,14 @@ from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonRespons
 from django.shortcuts import get_object_or_404
 from django.template import RequestContext, Template
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods
 
 from paperclip import settings
 
 from .forms import AttachmentForm
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 @permission_required(
     settings.get_attachment_permission("add_attachment"), raise_exception=True
 )
@@ -30,7 +30,10 @@ def add_attachment(
 ):
     model = apps.get_model(app_label, model_name)
     obj = get_object_or_404(model, pk=pk)
-    form = attachment_form(request, request.POST, request.FILES, object=obj)
+    if request.method == "POST":
+        form = attachment_form(request, request.POST, request.FILES, object=obj)
+    else:
+        form = attachment_form(request, object=obj)
     return _handle_attachment_form(
         request,
         obj,

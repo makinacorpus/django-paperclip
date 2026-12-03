@@ -140,14 +140,37 @@
     // Add attachment (Bootstrap 4 modal)
     //
     if ($formModal.length) {
+        var $initialCreateForm = $formModal.find('.create form.attachment');
+        var addFormUrl = $initialCreateForm.attr('action') || '';
+        var addFormNext = $initialCreateForm.find('input[name="next"]').val() || '';
+
         $(document).on('click', '.add-attachment-action', function () {
             var $title = $formModal.find('.modal-title');
             $title.text($title.data('add-title'));
-            $formModal.find('.loading').addClass('d-none');
             $formModal.find('.update').empty().addClass('d-none');
             var $create = $formModal.find('.create');
-            $create.removeClass('d-none').show();
-            initFormContainer($create);
+
+            if (addFormUrl) {
+                var url = addFormUrl;
+                if (addFormNext) {
+                    url += (url.indexOf('?') === -1 ? '?' : '&') + 'next=' + encodeURIComponent(addFormNext);
+                }
+                $create.addClass('d-none');
+                $formModal.find('.loading').removeClass('d-none');
+                $.get(url, function (html) {
+                    $formModal.find('.loading').addClass('d-none');
+                    $create.html(html).removeClass('d-none').show();
+                    initFormContainer($create);
+                }).fail(function () {
+                    $formModal.find('.loading').addClass('d-none');
+                    $create.removeClass('d-none').show();
+                    initFormContainer($create);
+                });
+            } else {
+                $formModal.find('.loading').addClass('d-none');
+                $create.removeClass('d-none').show();
+                initFormContainer($create);
+            }
         });
 
         $formModal.on('hidden.bs.modal', function () {

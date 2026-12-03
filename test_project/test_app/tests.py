@@ -91,6 +91,9 @@ class ViewTestCase(TestCase):
         self.assertTemplateUsed(response, "paperclip/bootstrap4/_attachment_form.html")
         self.assertContains(response, "table-responsive")
         self.assertContains(response, "table-striped")
+        self.assertContains(response, ">Name</th>")
+        self.assertContains(response, ">Updated on</th>")
+        self.assertNotContains(response, ">Insertion date</th>")
         self.assertContains(response, "btn-outline-secondary update-action")
         self.assertContains(response, "btn-outline-danger delete-action")
         self.assertContains(response, 'id="attachment-form-modal"')
@@ -108,7 +111,27 @@ class ViewTestCase(TestCase):
             response_update, "paperclip/bootstrap4/_attachment_form.html"
         )
         self.assertContains(response_update, "attachment-file-preview")
+        self.assertContains(response_update, "attachment-readonly-info")
+        self.assertContains(response_update, "Current file")
+        self.assertContains(response_update, "Creator")
+        self.assertContains(response_update, "Insertion date")
+        self.assertContains(response_update, "Updated on")
+        self.assertContains(response_update, "MIME type")
+        self.assertContains(response_update, "Starred")
         self.assertContains(response_update, "btn-secondary")
+
+    @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap4")
+    def test_add_view_get_returns_fresh_filetypes(self):
+        perm = Permission.objects.get(codename="add_attachment")
+        self.user.user_permissions.add(perm)
+        self.client.login(username="foo_user", password="foo_password")
+        get_filetype_model().objects.create(type="Brand new filetype")
+        response = self.client.get(
+            f"/paperclip/add-for/test_app/testobject/{self.pk}/?next=/foo-url/"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Brand new filetype")
+        self.assertContains(response, 'value="/foo-url/"')
 
     @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap4")
     def test_detail_view_bootstrap4_image_lightbox(self):
