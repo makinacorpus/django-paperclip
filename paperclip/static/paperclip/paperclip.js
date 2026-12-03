@@ -220,6 +220,10 @@
         e.preventDefault();
 
         var $this = $(this);
+        var $dropdownToggle = $this.closest('.btn-group, .dropdown').find('[data-toggle="dropdown"]');
+        if ($dropdownToggle.length && $.fn.dropdown) {
+            $dropdownToggle.dropdown('hide');
+        }
         var updateUrl = $this.data('update-url');
         var fileTitle = $this.closest('tr').data('title') || '';
 
@@ -257,8 +261,6 @@
                 });
             });
         }
-
-        return false;
     });
 
     //
@@ -340,6 +342,10 @@
         e.preventDefault();
 
         var $this = $(this);
+        var $dropdownToggle = $this.closest('.btn-group, .dropdown').find('[data-toggle="dropdown"]');
+        if ($dropdownToggle.length && $.fn.dropdown) {
+            $dropdownToggle.dropdown('hide');
+        }
         var deleteUrl = $this.data('delete-url');
         var $modal = $('.confirm-modal');
         var $attachment = $this.closest('tr');
@@ -354,8 +360,6 @@
                 window.location = deleteUrl;
             }
         });
-
-        return false;
     });
 
     //
