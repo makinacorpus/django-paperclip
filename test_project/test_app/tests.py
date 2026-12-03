@@ -123,6 +123,38 @@ class ViewTestCase(TestCase):
         self.assertContains(response_update, "Starred")
         self.assertContains(response_update, "btn-secondary")
 
+    @override_settings(CRISPY_TEMPLATE_PACK="bootstrap4")
+    def test_detail_view_uses_crispy_bootstrap4_fallback(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertTemplateUsed(response, "paperclip/bootstrap4/attachment_list.html")
+        self.assertTemplateUsed(response, "paperclip/bootstrap4/_attachment_table.html")
+
+    @override_settings(
+        CRISPY_TEMPLATE_PACK="bootstrap4", PAPERCLIP_TEMPLATE_PACK=None
+    )
+    def test_paperclip_template_pack_overrides_crispy_none(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertTemplateUsed(response, "paperclip/attachment_list.html")
+        self.assertTemplateNotUsed(
+            response, "paperclip/bootstrap4/attachment_list.html"
+        )
+
+    @override_settings(
+        CRISPY_TEMPLATE_PACK="bootstrap3", PAPERCLIP_TEMPLATE_PACK="bootstrap4"
+    )
+    def test_paperclip_template_pack_overrides_crispy_bootstrap4(self):
+        perm_read = Permission.objects.get(codename="read_attachment")
+        self.user.user_permissions.add(perm_read)
+        self.client.login(username="foo_user", password="foo_password")
+        response = self.client.get(f"/test_object/{self.pk}/")
+        self.assertTemplateUsed(response, "paperclip/bootstrap4/attachment_list.html")
+
     @override_settings(PAPERCLIP_TEMPLATE_PACK="bootstrap4")
     def test_add_view_get_returns_fresh_filetypes(self):
         perm = Permission.objects.get(codename="add_attachment")

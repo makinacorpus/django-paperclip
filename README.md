@@ -140,7 +140,7 @@ ALTER TABLE paperclip_attachment ADD COLUMN attachment_video VARCHAR(200) NOT NU
 | `PAPERCLIP_ALLOWED_EXTENSIONS` | `None` | List/iterable of allowed lowercase file extensions without leading dots (e.g. `['pdf', 'jpg', 'png']`). When set, file extension and actual MIME type (via `python-magic`) are validated. |
 | `PAPERCLIP_EXTRA_ALLOWED_MIMETYPES` | `{}` | Mapping of extension to additional allowed MIME types (e.g. `{'geojson': ['application/json']}`). |
 | `PAPERCLIP_RANDOM_SUFFIX_SIZE` | `12` | Length of the random alphanumeric suffix appended to stored filenames. |
-| `PAPERCLIP_TEMPLATE_PACK` | `None` | Template pack to use for rendering attachments. Set to `'bootstrap4'` to use the built-in Bootstrap 4 templates and `django-crispy-forms` layout. |
+| `PAPERCLIP_TEMPLATE_PACK` | `CRISPY_TEMPLATE_PACK` or `None` | Template pack to use for rendering attachments. Automatically falls back to `CRISPY_TEMPLATE_PACK` when not set; if specified, `PAPERCLIP_TEMPLATE_PACK` takes precedence. Set to `'bootstrap4'` to use the built-in Bootstrap 4 templates and `django-crispy-forms` layout. |
 
 ---
 
@@ -185,13 +185,15 @@ To enable them:
    ]
    ```
 
-2. Set `PAPERCLIP_TEMPLATE_PACK` in `settings.py`:
+2. Set `CRISPY_TEMPLATE_PACK = 'bootstrap4'` (or `PAPERCLIP_TEMPLATE_PACK = 'bootstrap4'`) in `settings.py`:
 
    ```python
-   PAPERCLIP_TEMPLATE_PACK = 'bootstrap4'
+   CRISPY_TEMPLATE_PACK = 'bootstrap4'
+   # Or override specifically for paperclip:
+   # PAPERCLIP_TEMPLATE_PACK = 'bootstrap4'
    ```
 
-When `PAPERCLIP_TEMPLATE_PACK = 'bootstrap4'` is set, `AttachmentForm` is automatically configured with a Bootstrap 4 `FormHelper` (horizontal form with `FormActions`), and `CRISPY_ALLOWED_TEMPLATE_PACKS` / `CRISPY_TEMPLATE_PACK` default to `'bootstrap4'` if not already defined.
+When `CRISPY_TEMPLATE_PACK = 'bootstrap4'` is configured in your project, Paperclip automatically uses the Bootstrap 4 templates without needing `PAPERCLIP_TEMPLATE_PACK`. If `PAPERCLIP_TEMPLATE_PACK` is explicitly set, it takes precedence over `CRISPY_TEMPLATE_PACK`. When `'bootstrap4'` is active, `AttachmentForm` is automatically configured with a Bootstrap 4 `FormHelper` (horizontal form with `FormActions`), and `CRISPY_ALLOWED_TEMPLATE_PACKS` / `CRISPY_TEMPLATE_PACK` default to `'bootstrap4'` if not already defined.
 
 ---
 
