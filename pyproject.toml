@@ -36,11 +36,13 @@ dependencies = [
     "easy-thumbnails",
     "django-embed-video",
     "python-magic",
-    "django-crispy-forms",
-    "crispy-bootstrap4",
 ]
 
 [project.optional-dependencies]
+bootstrap4 = [
+    "django-crispy-forms",
+    "crispy-bootstrap4",
+]
 dev = [
     "coverage",
     "ruff",

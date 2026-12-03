@@ -174,7 +174,11 @@ Built-in Bootstrap 4 templates are also provided under `paperclip/bootstrap4/`:
 
 To enable them:
 
-1. Install `django-crispy-forms` and `crispy-bootstrap4`, and add them to `INSTALLED_APPS`:
+1. Install `paperclip` with the `bootstrap4` extra (which installs `django-crispy-forms` and `crispy-bootstrap4`), and add them to `INSTALLED_APPS`:
+
+   ```bash
+   pip install paperclip[bootstrap4]
+   ```
 
    ```python
    INSTALLED_APPS = [
@@ -325,7 +329,7 @@ python manage.py clean_attachments --noinput
 Install development dependencies and run the test suite:
 
 ```bash
-pip install -e .[dev]
+pip install -e .[dev,bootstrap4]
 python manage.py test
 ```
 
